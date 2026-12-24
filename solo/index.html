@@ -1,0 +1,748 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0a0d14">
+<title>發燒的第七天 · 自學版</title>
+<style>
+:root{
+  --void:#0a0d14; --ink:#10141d; --stone:#232c3a; --stone2:#313d4e;
+  --brass:#c9a227; --brass-lt:#eed58a; --brass-dk:#7d6318;
+  --patina:#4f9b8e; --gas:#f3c470; --blood:#b5443f;
+  --text:#ebe6da; --dim:#a6a294;
+  --good:#6cc39a; --warn:#e0b45f; --bad:#e0705f; --mid:#8ab8de;
+  --ui:"Noto Sans TC","PingFang TC","Microsoft JhengHei",system-ui,sans-serif;
+  --disp:"Noto Serif TC","Songti TC",Georgia,serif;
+}
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+html,body{min-height:100%;background:#0a0d14}
+body{background:var(--void);color:var(--text);font-family:var(--ui);font-size:17px;line-height:1.6}
+button{font:inherit;color:inherit;background:none;border:none;cursor:pointer}
+input,select,textarea{font:inherit;color:inherit}
+.hide{display:none!important}
+i{font-style:italic}
+
+/* 頂列 */
+#top{position:sticky;top:0;z-index:20;display:flex;align-items:center;gap:10px;
+  padding:calc(8px + env(safe-area-inset-top)) 14px 8px;background:rgba(10,13,20,.94);
+  border-bottom:1px solid rgba(201,162,39,.25);backdrop-filter:blur(6px)}
+#top .ttl{font-family:var(--disp);color:var(--brass-lt);font-size:15px;white-space:nowrap}
+#top .stage{flex:1;min-width:0;font-size:13px;color:var(--dim);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#top .trust{font-size:13px;color:var(--gas);white-space:nowrap}
+#bar{height:3px;background:rgba(255,255,255,.06)}
+#bar i{display:block;height:100%;background:linear-gradient(90deg,var(--brass-dk),var(--brass-lt));transition:width .3s}
+
+main{max-width:760px;margin:0 auto;padding:14px 14px calc(96px + env(safe-area-inset-bottom))}
+.card{background:linear-gradient(180deg,rgba(35,44,58,.95),rgba(16,21,30,.97));border:1px solid rgba(201,162,39,.35);
+  border-radius:14px;padding:18px 16px;box-shadow:0 8px 28px rgba(0,0,0,.45)}
+.card.red{border-color:rgba(224,112,95,.55);background:linear-gradient(180deg,rgba(66,24,26,.95),rgba(24,12,14,.97))}
+.card.warm{border-color:rgba(243,196,112,.5)}
+h1{font-family:var(--disp);font-size:26px;color:var(--brass-lt);line-height:1.35}
+h2{font-family:var(--disp);font-size:21px;color:var(--brass-lt);line-height:1.4;margin-bottom:10px}
+.sub{color:var(--dim);font-size:14.5px}
+.eyebrow{font-size:12.5px;letter-spacing:.18em;color:var(--patina)}
+p+p{margin-top:10px}
+
+/* 投影片 */
+.slide{position:relative;border-radius:10px;overflow:hidden;border:1px solid rgba(201,162,39,.3);background:#000}
+.slide img{display:block;width:100%;height:auto}
+.slide .zoom{position:absolute;right:8px;bottom:8px;font-size:12.5px;padding:4px 10px;border-radius:999px;
+  background:rgba(0,0,0,.6);color:var(--brass-lt);border:1px solid rgba(201,162,39,.5)}
+.banner{margin-bottom:10px;padding:9px 12px;border-radius:10px;font-size:14.5px;
+  background:rgba(79,155,142,.14);border:1px solid rgba(79,155,142,.4)}
+.banner.icu{background:rgba(181,68,63,.18);border-color:rgba(224,112,95,.55)}
+.rot{margin-top:8px;font-size:13px;color:var(--dim);text-align:center}
+@media (orientation:landscape){.rot{display:none}}
+
+/* 放大檢視：直立手機時把圖轉 90 度填滿螢幕 */
+#zoomOv{position:fixed;inset:0;z-index:60;background:#000;display:flex;align-items:center;justify-content:center}
+#zoomOv img{max-width:100vw;max-height:100vh;object-fit:contain}
+@media (orientation:portrait){#zoomOv img{max-width:none;max-height:none;width:100vh;height:auto;transform:rotate(90deg)}}
+#zoomOv .x{position:absolute;top:calc(10px + env(safe-area-inset-top));right:12px;font-size:15px;padding:6px 14px;
+  border-radius:999px;background:rgba(0,0,0,.65);border:1px solid rgba(201,162,39,.6);color:var(--brass-lt)}
+
+/* 題目 */
+.qhead{position:relative;border-radius:12px;overflow:hidden;margin-bottom:14px;border:1px solid rgba(201,162,39,.3)}
+.qhead img{display:block;width:100%;height:30vh;max-height:260px;object-fit:cover;object-position:left 22%}
+.qtag{font-size:13px;letter-spacing:.1em;color:var(--gas);margin-bottom:4px}
+.stem{font-family:var(--disp);font-size:21px;line-height:1.5;margin-bottom:6px}
+.qnote{font-size:14.5px;color:var(--dim);margin-bottom:12px}
+.opts{display:flex;flex-direction:column;gap:10px}
+.opt{display:flex;gap:12px;align-items:flex-start;text-align:left;width:100%;padding:13px 14px;border-radius:12px;
+  border:1px solid rgba(201,162,39,.35);background:rgba(16,21,30,.9);font-size:16.5px;line-height:1.5}
+.opt .n{flex:0 0 28px;height:28px;border-radius:50%;display:grid;place-items:center;font-weight:700;font-size:14.5px;
+  border:1px solid var(--brass);color:var(--brass-lt)}
+.opt.multi .n{border-radius:7px}
+.opt.sel{background:rgba(201,162,39,.2);border-color:var(--brass-lt)}
+.opt.sel .n{background:var(--brass);color:#141209}
+.opt[disabled]{cursor:default}
+
+/* 結算 */
+.res{display:flex;align-items:center;gap:12px;margin-bottom:14px}
+.res .mk{font-size:34px;line-height:1}
+.res .t{font-size:19px;font-weight:700}
+.res .d{font-size:14px;color:var(--dim)}
+.vrow{padding:11px 12px;border-radius:12px;border:1px solid rgba(255,255,255,.08);background:rgba(16,21,30,.7)}
+.vrow+.vrow{margin-top:8px}
+.vrow .h{display:flex;gap:10px;align-items:flex-start}
+.vrow .m{flex:0 0 26px;font-size:18px;text-align:center}
+.vrow .tx{flex:1}
+.vrow .why{margin:6px 0 0 36px;font-size:14.5px;color:#cfc8b8}
+.vrow.mine{border-color:var(--brass-lt);box-shadow:0 0 0 1px rgba(238,213,138,.35) inset}
+.vrow .me{font-size:12px;color:var(--brass-lt);border:1px solid rgba(238,213,138,.6);border-radius:999px;padding:0 7px;margin-left:6px;white-space:nowrap}
+.m-best{color:var(--good)}.m-ok{color:var(--mid)}.m-partial{color:var(--warn)}.m-bad{color:var(--bad)}
+.key{margin-top:14px;padding:12px 14px;border-radius:12px;background:rgba(243,196,112,.1);border:1px solid rgba(243,196,112,.4);font-size:15.5px}
+.key b{color:var(--gas)}
+
+/* 底部按鈕 */
+#nav{position:fixed;left:0;right:0;bottom:0;z-index:20;display:flex;gap:10px;justify-content:center;
+  padding:10px 14px calc(10px + env(safe-area-inset-bottom));background:rgba(10,13,20,.95);border-top:1px solid rgba(201,162,39,.25)}
+#nav .wrap{display:flex;gap:10px;width:100%;max-width:760px}
+.btn{padding:12px 18px;border-radius:26px;border:1px solid var(--brass);color:var(--brass-lt);
+  background:linear-gradient(180deg,rgba(43,54,70,.92),rgba(16,21,30,.95));font-size:16px;white-space:nowrap}
+.btn.solid{flex:1;background:linear-gradient(180deg,#c9a227,#8a6d1f);color:#141209;font-weight:700;border-color:var(--brass-lt)}
+.btn[disabled]{opacity:.35}
+
+/* 表單 */
+label.f{display:block;margin:14px 0 6px;font-size:14.5px;color:var(--dim)}
+.inp{width:100%;padding:12px 14px;border-radius:12px;border:1px solid rgba(201,162,39,.4);background:rgba(10,13,20,.8);font-size:17px}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chip{padding:8px 14px;border-radius:999px;border:1px solid rgba(201,162,39,.45);font-size:15px}
+.chip.sel{background:var(--brass);color:#141209;border-color:var(--brass-lt);font-weight:700}
+.msg{margin-top:12px;font-size:14.5px;color:var(--bad);min-height:1em}
+.ok{color:var(--good)}
+
+/* 進度、表格 */
+.steps{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin:14px 0}
+.steps div{padding:8px 4px;border-radius:10px;text-align:center;font-size:13px;border:1px solid rgba(255,255,255,.1);color:var(--dim)}
+.steps .on{border-color:var(--brass-lt);color:var(--brass-lt)}
+.steps .done{border-color:rgba(108,195,154,.5);color:var(--good)}
+table.t{width:100%;border-collapse:collapse;font-size:14.5px}
+table.t th,table.t td{padding:7px 6px;border-bottom:1px solid rgba(255,255,255,.08);text-align:left;vertical-align:top}
+table.t th{color:var(--dim);font-weight:500;font-size:13px}
+.big{font-size:40px;font-weight:700;color:var(--brass-lt);line-height:1.1}
+.tiles{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:12px 0}
+.tile{padding:10px;border-radius:12px;border:1px solid rgba(201,162,39,.3);text-align:center}
+.tile .v{font-size:24px;font-weight:700;color:var(--brass-lt)}
+.tile .l{font-size:12.5px;color:var(--dim)}
+
+/* 問卷 */
+.svrow{padding:12px 0;border-bottom:1px solid rgba(255,255,255,.07)}
+.svlab{margin-bottom:8px}
+.svscale{display:grid;grid-template-columns:repeat(5,1fr);gap:6px}
+.svb{padding:8px 2px;border-radius:10px;border:1px solid rgba(201,162,39,.35);font-size:12px;line-height:1.3;text-align:center}
+.svb b{display:block;font-size:17px}
+.svb.sel{background:var(--brass);color:#141209;border-color:var(--brass-lt)}
+.svrow.miss .svlab{color:var(--bad)}
+textarea.inp{min-height:84px;resize:vertical}
+</style>
+</head>
+<body>
+<header id="top"><span class="ttl">發燒的第七天</span><span class="stage" id="stage"></span><span class="trust" id="trust"></span></header>
+<div id="bar"><i id="barI" style="width:0"></i></div>
+<main id="app"><div class="card"><p class="sub">載入中…</p></div></main>
+<nav id="nav" class="hide"><div class="wrap" id="navW"></div></nav>
+<div id="zoomOv" class="hide"><img id="zoomImg" alt=""><button class="x" id="zoomX">關閉 ✕</button></div>
+
+<script src="../adaptive/config.js"></script>
+<script src="../data.js"></script>
+<script>window.FEVER7_BASE_DATA = window.FEVER7_DATA;</script>
+<script src="../adaptive/data.js"></script>
+<script>
+(async function () {
+'use strict';
+const CFG = window.FEVER7_CONFIG || {};
+const DATA = window.FEVER7_DATA;
+const $ = s => document.querySelector(s);
+const app = $('#app');
+
+/* ================= 資料 ================= */
+const FLOW = DATA.flow, IDX = {}; FLOW.forEach((it, i) => { IDX[it.k] = i; });
+const Q = DATA.questions, LQ = DATA.linked;
+const TEST = DATA.test.items;
+const LEVELS = (DATA.levels && DATA.levels.length) ? DATA.levels : ['Clerk', 'Intern', 'PGY1', 'PGY2', 'R'];
+const SURVEY = DATA.survey || null;
+const VMARK = { best: '◎', ok: '○', partial: '△', bad: '✕' };
+const LET = 'ABCDEFGHI';
+const QNO = { q1: '1-1', q2: '1-2', q3: '2-1', q4: '2-2', q5: '2-3', q6: '3-1', q7: '3-2', q8: '4-1', q9: '5-1',
+  q10: '5-2', q11: '5-3', q12: '6-1', q13: '6-2', q14: '6-3', q15: '6-4', r1: 'R1', r2: 'R2', r3: 'R3' };
+const CORE = Object.keys(QNO);
+const START_TRUST = CFG.startTrust || 100;
+const VERSION = 'solo-1';
+const pad2 = n => String(n).padStart(2, '0');
+const lab = (q, k) => (q && q.multi) ? String(k) : LET[k - 1];
+
+/* 自學版是一個人作答：把課堂用語「你們」改成「你」 */
+const solo = s => String(s == null ? '' : s).replace(/你們/g, '你');
+const esc = s => String(s == null ? '' : s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]);
+const fmt = s => esc(solo(s)).replace(/\*\*([^*]+)\*\*/g, '<b>$1</b>').replace(/\*([^*]+)\*/g, '<i>$1</i>').replace(/\n/g, '<br>').replace(/&lt;br&gt;/g, '<br>');
+
+function getQ(qid) {
+  if (Q[qid]) return Q[qid];
+  const l = LQ[qid]; if (!l) return null;
+  return { linkedOf: l.parent, role: l.role, multi: false, type: 'linked', stem: l.stem, note: '',
+    options: l.opts.map((t, i) => ({ k: i + 1, text: t, verdict: i + 1 === l.ans ? 'best' : 'bad', base: i + 1 === l.ans ? 5 : 0,
+      why: i + 1 === l.ans ? '正解。' : '' })),
+    key: '正解：' + LET[l.ans - 1] + '　' + l.opts[l.ans - 1] + (l.note ? '\n' + l.note : '') };
+}
+function itemOf(key) {
+  if (IDX[key] != null) return FLOW[IDX[key]];
+  const kind = key.slice(0, 2), id = key.slice(2);
+  if (kind === 'L:') return { k: key, type: 'ask', q: id, linked: true, label: '再多想一點' };
+  if (kind === 'R:') return { k: key, type: 'card', special: 'remed', q: id, label: '進階思考' };
+  if (kind === 'T:') return { k: key, type: 'card', special: 'teacher', q: id, label: '講師補充' };
+  if (kind === 'V:') return { k: key, type: 'verdict', q: id, label: '結算 ' + (QNO[id] || '') };
+  return FLOW[0];
+}
+
+/* 圖片：原版在 ../img/NN.webp；適性版改過或新增的在 ../adaptive/img/ */
+const OVR = new Set(DATA.imgOverride || []), KOVR = new Set(DATA.imgByKey || []);
+const imgOf = it => it.n
+  ? (KOVR.has(it.k) ? '../adaptive/img/' + it.k + '.webp' : OVR.has(it.n) ? '../adaptive/img/' + pad2(it.n) + '.webp' : '../img/' + pad2(it.n) + '.webp')
+  : (it.k && it.k.indexOf(':') < 0 ? '../adaptive/img/' + it.k + '.webp' : '');
+const origOf = it => it.n ? '../img/' + pad2(it.n) + '.webp' : '';
+
+/* ================= 計分 ================= */
+function scoreOf(q, ans) {
+  if (q.multi) {
+    const set = new Set(ans || []);
+    const req = q.options.filter(o => o.role === 'required').map(o => o.k);
+    const bad = q.options.filter(o => o.role === 'wrong').map(o => o.k);
+    if (bad.some(k => set.has(k))) return { delta: q.scoring.wrong, verdict: 'bad' };
+    if (req.every(k => set.has(k))) return { delta: q.scoring.full, verdict: 'best' };
+    return { delta: q.scoring.partial, verdict: 'partial' };
+  }
+  const o = q.options.find(x => x.k === ans);
+  return o ? { delta: o.base || 0, verdict: o.verdict } : { delta: 0, verdict: 'bad' };
+}
+function isWrong(q, ans) {
+  if (q.multi) {
+    const set = new Set(ans || []);
+    const req = q.options.filter(o => o.role === 'required').map(o => o.k);
+    const bad = q.options.filter(o => o.role === 'wrong').map(o => o.k);
+    return bad.some(k => set.has(k)) || !req.every(k => set.has(k));
+  }
+  const o = q.options.find(x => x.k === ans);
+  return !o || o.verdict === 'bad';
+}
+const endingOf = f => f.icu ? 'C' : f.overtx >= 2 ? 'D' : f.detour >= 1 ? 'B' : 'A';
+const ENDKEY = { A: 'EA1', B: 'EB1', C: 'EC1', D: 'ED1' };
+const ENDNAME = { A: '第十六天轉復健', B: '繞了遠路回家', C: '加護病房的燈', D: '出院前的代價' };
+
+/* ================= 儲存：Firebase（solo/<員工編號>）＋本機備份 ================= */
+const hasFB = CFG.firebase && CFG.firebase.databaseURL && CFG.firebase.apiKey;
+let db = null;
+async function loadScript(src) {
+  return new Promise((ok, ng) => { const s = document.createElement('script'); s.src = src; s.onload = ok; s.onerror = ng; document.head.appendChild(s); });
+}
+if (hasFB) {
+  try {
+    const V = 'https://www.gstatic.com/firebasejs/10.12.2/';
+    await loadScript(V + 'firebase-app-compat.js');
+    await loadScript(V + 'firebase-database-compat.js');
+    firebase.initializeApp(CFG.firebase);
+    db = firebase.database();
+  } catch (e) { db = null; }
+}
+const LS = 'f7solo:';
+const lsGet = k => { try { return JSON.parse(localStorage.getItem(LS + k) || 'null'); } catch (e) { return null; } };
+const lsSet = (k, v) => { try { localStorage.setItem(LS + k, JSON.stringify(v)); } catch (e) {} };
+
+let R = null;           // 這位學員的完整紀錄
+let saveTimer = null, saving = false, pendingSave = false;
+async function save(now) {
+  if (!R) return;
+  R.updatedAt = Date.now();
+  lsSet('rec:' + R.emp, R);
+  lsSet('last', R.emp);
+  if (!db) return;
+  clearTimeout(saveTimer);
+  const run = async () => {
+    if (saving) { pendingSave = true; return; }
+    saving = true;
+    try { await db.ref('solo/' + R.emp).set(JSON.parse(JSON.stringify(R))); $('#trust').title = '已儲存'; }
+    catch (e) { $('#trust').title = '儲存失敗，稍後重試'; }
+    saving = false;
+    if (pendingSave) { pendingSave = false; run(); }
+  };
+  if (now) await run(); else saveTimer = setTimeout(run, 600);
+}
+async function fetchRemote(emp) {
+  if (!db) return null;
+  try { const s = await db.ref('solo/' + emp).get(); return s.exists() ? s.val() : null; } catch (e) { return null; }
+}
+const cleanEmp = s => String(s || '').trim().toUpperCase().replace(/[^A-Z0-9_-]/g, '').slice(0, 20);
+
+/* ================= 共用畫面元件 ================= */
+function nav(buttons) {
+  const w = $('#navW'); w.innerHTML = '';
+  if (!buttons || !buttons.length) { $('#nav').classList.add('hide'); return; }
+  $('#nav').classList.remove('hide');
+  buttons.forEach(b => {
+    const el = document.createElement('button');
+    el.className = 'btn' + (b.solid ? ' solid' : '');
+    el.textContent = b.text; if (b.disabled) el.disabled = true; if (b.id) el.id = b.id;
+    el.onclick = b.on; w.appendChild(el);
+  });
+}
+function top(stage, pct) {
+  $('#stage').textContent = stage || '';
+  $('#trust').textContent = R && R.game ? 'Trust ' + R.game.trust : '';
+  $('#barI').style.width = Math.max(0, Math.min(100, pct || 0)) + '%';
+}
+function scrollTop() { window.scrollTo(0, 0); }
+function zoom(src) { $('#zoomImg').src = src; $('#zoomOv').classList.remove('hide'); }
+$('#zoomX').onclick = () => $('#zoomOv').classList.add('hide');
+$('#zoomOv').onclick = e => { if (e.target.id === 'zoomOv') $('#zoomOv').classList.add('hide'); };
+
+/* ================= 登入 ================= */
+function showLogin(msg) {
+  top('', 0); nav(null);
+  const last = lsGet('last'), lr = last ? lsGet('rec:' + last) : null;
+  let lv = lr ? lr.level : '';
+  app.innerHTML =
+    '<div class="card">' +
+      '<div class="eyebrow">ANTIMICROBIAL DECISION · SELF-STUDY</div>' +
+      '<h1 style="margin:6px 0 4px">發燒的第七天</h1>' +
+      '<div class="sub">抗生素臨床決策 · 手機自學版</div>' +
+      '<p style="margin-top:14px">一個人完成整套課程：前測 → 互動劇情（15 個決策＋支線）→ 後測 → 滿意度調查。約需 50–70 分鐘，可以中途離開，用同一個員工編號再進來會接著做。</p>' +
+      '<label class="f">姓名</label><input class="inp" id="fName" autocomplete="name" value="' + esc(lr ? lr.name : '') + '">' +
+      '<label class="f">職級</label><div class="chips" id="fLv">' +
+        LEVELS.map(l => '<button class="chip' + (l === lv ? ' sel' : '') + '" data-v="' + esc(l) + '">' + esc(l) + '</button>').join('') + '</div>' +
+      '<label class="f">員工編號</label><input class="inp" id="fEmp" inputmode="text" autocapitalize="characters" value="' + esc(lr ? lr.emp : '') + '">' +
+      '<div class="msg" id="fMsg">' + esc(msg || '') + '</div>' +
+      (db ? '' : '<p class="sub" style="margin-top:8px">⚠ 目前無法連上資料庫，作答只會存在這支手機上。</p>') +
+    '</div>';
+  app.querySelectorAll('#fLv .chip').forEach(b => b.onclick = () => {
+    lv = b.dataset.v; app.querySelectorAll('#fLv .chip').forEach(x => x.classList.toggle('sel', x === b));
+  });
+  nav([{ text: '開始', solid: true, on: async () => {
+    const name = $('#fName').value.trim(), emp = cleanEmp($('#fEmp').value);
+    if (!name) return ($('#fMsg').textContent = '請填姓名');
+    if (!lv) return ($('#fMsg').textContent = '請選職級');
+    if (!emp || emp.length < 3) return ($('#fMsg').textContent = '請填員工編號（英文字母與數字）');
+    $('#fMsg').textContent = '讀取中…';
+    const remote = await fetchRemote(emp);
+    const local = lsGet('rec:' + emp);
+    let rec = [remote, local].filter(Boolean).sort((a, b) => (b.updatedAt || 0) - (a.updatedAt || 0))[0] || null;
+    if (rec && rec.name && rec.name !== name) {
+      if (!confirm('員工編號 ' + emp + ' 已有「' + rec.name + '」的作答紀錄。\n\n是你本人嗎？按「確定」繼續這份紀錄，按「取消」回去檢查編號。')) { $('#fMsg').textContent = ''; return; }
+    }
+    if (!rec) rec = newRecord(name, lv, emp);
+    rec.name = name; rec.level = lv;
+    R = rec;
+    await save(true);
+    resume();
+  } }]);
+}
+function newRecord(name, level, emp) {
+  return { version: VERSION, name, level, emp, startedAt: Date.now(), updatedAt: Date.now(), stage: 'intro',
+    pre: null, post: null, surveyDone: false, game: null, log: {}, path: [], ending: null, finishedAt: null, history: [] };
+}
+function newGame() {
+  return { at: 's01', phase: 'show', flags: { detour: 0, overtx: 0, icu: false }, marks: {}, trust: START_TRUST,
+    after: '', pend: false, remed: null, hist: ['s01'], startedAt: Date.now(), steps: 0 };
+}
+function resume() {
+  const st = R.stage;
+  if (st === 'intro') return showIntro();
+  if (st === 'pre' || st === 'post') return showTest(st);
+  if (st === 'game') return render();
+  if (st === 'survey') return showSurvey();
+  return showDone();
+}
+
+/* ================= 開場說明 ================= */
+function stepsBar() {
+  const s = ['前測', '劇情', '後測', '問卷'];
+  const at = { intro: -1, pre: 0, game: 1, post: 2, survey: 3, done: 4 }[R.stage];
+  return '<div class="steps">' + s.map((t, i) => '<div class="' + (i < at ? 'done' : i === at ? 'on' : '') + '">' + (i < at ? '✓ ' : '') + t + '</div>').join('') + '</div>';
+}
+function showIntro() {
+  top('開始之前', 2);
+  app.innerHTML = '<div class="card"><h2>' + esc(R.name) + '，歡迎</h2>' + stepsBar() +
+    '<p>你是值班的 PGY。凌晨 02:40，護理師打電話來：住院第 7 天的周先生發燒了。接下來的每個決定都由你做——選錯會走進支線，病人可能繞遠路，也可能住進加護病房。</p>' +
+    '<p>答錯時會多出三題「再多想一點」，答對就直接往下走。每題作答後會看到解析。</p>' +
+    '<p class="sub">投影片可以點「放大」看清楚；手機橫放，畫面會更大。</p></div>';
+  nav([{ text: '開始前測', solid: true, on: () => { R.stage = 'pre'; save(); showTest('pre'); } }]);
+}
+
+/* ================= 前後測 ================= */
+let tAns = [], tIdx = 0, tT0 = 0;
+function showTest(kind) {
+  const saved = lsGet('t:' + R.emp + ':' + kind);
+  tAns = (saved && saved.ans) || TEST.map(() => 0); tIdx = (saved && saved.idx) || 0; tT0 = Date.now();
+  drawTest(kind);
+}
+function drawTest(kind) {
+  const it = TEST[tIdx], nm = kind === 'pre' ? '前測' : '後測';
+  top(nm + '　' + (tIdx + 1) + ' / ' + TEST.length, kind === 'pre' ? 2 + tIdx * 0.5 : 90 + tIdx * 0.5);
+  app.innerHTML = '<div class="card">' + (tIdx === 0 ? stepsBar() : '') +
+    '<div class="qtag">' + nm + '　' + (tIdx + 1) + ' / ' + TEST.length + '　·　' + esc(it.ch) + '</div>' +
+    '<div class="stem">' + fmt(it.stem) + '</div>' +
+    '<div class="qnote">' + (kind === 'pre' ? '先憑現在的理解作答，不計入遊戲分數，也不會馬上公布答案。' : '最後 10 題，答完會看到前後測對照。') + '</div>' +
+    '<div class="opts">' + it.opts.map((o, i) =>
+      '<button class="opt' + (tAns[tIdx] === i + 1 ? ' sel' : '') + '" data-k="' + (i + 1) + '"><span class="n">' + (i + 1) + '</span><span>' + fmt(o) + '</span></button>').join('') +
+    '</div></div>';
+  app.querySelectorAll('.opt').forEach(b => b.onclick = () => {
+    tAns[tIdx] = +b.dataset.k; lsSet('t:' + R.emp + ':' + kind, { ans: tAns, idx: tIdx });
+    app.querySelectorAll('.opt').forEach(x => x.classList.toggle('sel', x === b));
+    $('#tNext').disabled = false;
+  });
+  const last = tIdx === TEST.length - 1;
+  nav([
+    ...(tIdx > 0 ? [{ text: '←', on: () => { tIdx--; drawTest(kind); scrollTop(); } }] : []),
+    { text: last ? '送出' + nm : '下一題 →', solid: true, id: 'tNext', disabled: !tAns[tIdx], on: () => {
+      if (!last) { tIdx++; lsSet('t:' + R.emp + ':' + kind, { ans: tAns, idx: tIdx }); drawTest(kind); scrollTop(); return; }
+      const score = tAns.reduce((s, a, i) => s + (a === TEST[i].ans ? 1 : 0), 0);
+      R[kind] = { ans: tAns.slice(), score, total: TEST.length, at: Date.now(), sec: Math.round((Date.now() - tT0) / 1000) };
+      if (kind === 'pre') { R.stage = 'game'; if (!R.game) R.game = newGame(); }
+      else R.stage = SURVEY ? 'survey' : 'done';
+      if (kind === 'post' && !SURVEY) R.finishedAt = Date.now();
+      save(true);
+      if (kind === 'pre') render(); else if (SURVEY) showSurvey(); else showDone();
+      scrollTop();
+    } }
+  ]);
+}
+
+/* ================= 劇情引擎（一個人作答，分支依自己的選擇） ================= */
+const G = () => R.game;
+function go(key, extra) {
+  const g = G();
+  Object.assign(g, { at: key, phase: 'show' }, extra || {});
+  g.hist = (g.hist || []).concat(key).slice(-60);
+  g.steps = (g.steps || 0) + 1;
+  save(); render(); scrollTop();
+}
+function resolveGoto(gt, extra) {
+  if (gt === 'ENDING') { const e = endingOf(G().flags); R.ending = e; return go(ENDKEY[e], extra); }
+  if (gt.indexOf('V:') === 0) return showVerdictOf(gt.slice(2), extra);
+  return go(gt, extra);
+}
+function continueAfter(qid, extra) {
+  const g = G(), a = g.after;
+  const ex = Object.assign({ after: '', pend: false, remed: null }, extra || {});
+  if (a) return resolveGoto(a, ex);
+  const v = Q[qid] && IDX[Q[qid].verdict];
+  return go(v != null && FLOW[v + 1] ? FLOW[v + 1].k : 's87', ex);
+}
+function showVerdictOf(qid, extra) {
+  const q = Q[qid];
+  return go(q.verdict, Object.assign({ phase: 'reveal', qid }, extra || {}));
+}
+function applyOption(opt) {
+  const g = G(), fx = (opt && opt.fx) || {};
+  if (fx.detour) g.flags.detour += fx.detour;
+  if (fx.overtx) g.flags.overtx += fx.overtx;
+  if (fx.icu) g.flags.icu = true;
+  if (opt && opt.route) g.marks[opt.route] = 1;
+  if (opt && opt.tag) g.marks[opt.tag] = 1;
+}
+
+/* 進度條：以主線投影片的位置估算 */
+function progress(it) {
+  const h = G().hist || [];
+  let i = IDX[it.k];
+  for (let j = h.length - 1; i == null && j >= 0; j--) if (IDX[h[j]] != null) i = IDX[h[j]];
+  i = i || 0;
+  const n = it.n || (FLOW[i] && FLOW[i].n) || 0;
+  return 8 + Math.min(80, Math.round((n || i / FLOW.length * 87) / 87 * 80));
+}
+function chapterOf(it) {
+  const n = it.n || 0;
+  const k = it.k || '';
+  if (/^(EA|EB|EC|ED|M)/.test(k) || n >= 84) return '結局';
+  if (n >= 71) return '第六章'; if (n >= 51) return '第五章'; if (n >= 40) return '第四章';
+  if (n >= 30) return '第三章'; if (n >= 19) return '第二章';
+  return n ? '第一章' : '支線';
+}
+
+function render() {
+  const g = G(); if (!g) return;
+  const it = itemOf(g.at);
+  top(chapterOf(it) + '　' + solo(it.label || '').replace(/（[^）]*）/g, ''), progress(it));
+  if (it.type === 'ask' && g.phase === 'show') return drawAsk(it);
+  if (it.type === 'verdict' || g.phase === 'reveal') return drawVerdict(it);
+  if (it.special === 'remed') return drawRemed(it);
+  if (it.special === 'teacher') return drawTeacher(it);
+  if (it.special === 'pathmap') return drawPath(it);
+  return drawSlide(it);
+}
+
+/* 一般投影片與文字卡 */
+function bannerOf(it) {
+  const g = G();
+  let note = it.note || '';
+  if (it.noteBy) Object.keys(it.noteBy).forEach(k => { if (g.marks[k]) note = it.noteBy[k]; });
+  const icu = g.flags.icu && (it.type === 'scene' || it.type === 'chapter') && it.n && it.n < 84;
+  if (icu) note = '📍 目前場景：加護病房' + (note ? '　·　' + note : '');
+  return note ? '<div class="banner' + (icu ? ' icu' : '') + '">' + fmt(note) + '</div>' : '';
+}
+function drawSlide(it) {
+  const src = imgOf(it);
+  const textCard = '<div class="card ' + (it.tone || '') + '"><h2>' + fmt(it.title || it.label) + '</h2><p>' + fmt(it.body || '') + '</p></div>';
+  app.innerHTML = bannerOf(it) + (src
+    ? '<div class="slide" id="sl"><img id="slImg" alt="' + esc(it.label) + '" src="' + src + '"><button class="zoom" id="zb">放大 ⤢</button></div>' +
+      '<div class="rot">手機橫放可以看得更清楚</div><div id="tc" class="hide">' + textCard + '</div>'
+    : textCard);
+  const img = $('#slImg');
+  if (img) {
+    img.onerror = () => {
+      const o = origOf(it);
+      if (o && img.getAttribute('src') !== o) { img.src = o; return; }
+      $('#sl').classList.add('hide'); $('.rot') && $('.rot').classList.add('hide'); $('#tc').classList.remove('hide');
+    };
+    $('#zb').onclick = () => zoom(img.src);
+    img.onclick = () => zoom(img.src);
+  }
+  preloadNext(it);
+  nav([...backBtn(), { text: it.k === 's87' ? '進入後測 →' : '下一張 →', solid: true, on: () => nextFrom(it) }]);
+}
+function preloadNext(it) {
+  const i = IDX[it.k]; if (i == null) return;
+  for (let j = i + 1; j < Math.min(FLOW.length, i + 4); j++) { const s = imgOf(FLOW[j]); if (s) { const im = new Image(); im.src = s; } }
+}
+function nextFrom(it) {
+  if (it.goto) return resolveGoto(it.goto);
+  if (it.k === 's87') { R.stage = 'post'; save(true); return showTest('post'); }
+  const i = IDX[it.k];
+  if (i != null && FLOW[i + 1]) go(FLOW[i + 1].k);
+}
+/* 回上一張：只能回看劇情投影片，作答過的題目不能重答 */
+function backBtn() {
+  const h = G().hist || [];
+  if (h.length < 2) return [];
+  const prevKey = h[h.length - 2], p = itemOf(prevKey);
+  if (!p || p.type === 'ask' || p.type === 'verdict' || prevKey.indexOf(':') >= 0) return [];
+  return [{ text: '←', on: () => { const g = G(); g.hist = h.slice(0, -1); g.at = prevKey; g.phase = 'show'; save(); render(); scrollTop(); } }];
+}
+
+/* 作答 */
+let pick = null, askT0 = 0;
+function drawAsk(it) {
+  const q = getQ(it.q), g = G();
+  pick = q.multi ? [] : null; askT0 = Date.now();
+  const src = it.linked ? '' : imgOf(it);
+  const tag = it.linked
+    ? '再多想一點　' + q.role + ' / 3　·　答對 +5，答錯不扣分'
+    : (q.type === 'rescue' ? '救援　' : '選擇　') + (QNO[it.q] || '') + (q.multi ? '　·　複選' : '');
+  app.innerHTML = (src ? '<div class="qhead"><img src="' + src + '" alt="" onerror="this.parentNode.remove()"></div>' : '') +
+    '<div class="card">' +
+      '<div class="qtag">' + esc(tag) + '</div>' +
+      '<div class="stem">' + fmt(q.stem) + '</div>' +
+      (q.note ? '<div class="qnote">' + fmt(q.note) + '</div>' : '<div style="height:8px"></div>') +
+      '<div class="opts">' + q.options.map(o =>
+        '<button class="opt' + (q.multi ? ' multi' : '') + '" data-k="' + o.k + '"><span class="n">' + lab(q, o.k) + '</span><span>' + fmt(o.text) + '</span></button>').join('') +
+      '</div></div>';
+  app.querySelectorAll('.opt').forEach(b => b.onclick = () => {
+    const k = +b.dataset.k;
+    if (q.multi) { const i = pick.indexOf(k); if (i >= 0) pick.splice(i, 1); else pick.push(k); b.classList.toggle('sel'); }
+    else { pick = k; app.querySelectorAll('.opt').forEach(x => x.classList.toggle('sel', x === b)); }
+    $('#aGo').disabled = q.multi ? !pick.length : !pick;
+  });
+  nav([{ text: '送出答案', solid: true, id: 'aGo', disabled: true, on: () => submit(it, q) }]);
+}
+function submit(it, q) {
+  const g = G();
+  const ans = q.multi ? pick.slice().sort((a, b) => a - b) : pick;
+  const r = scoreOf(q, ans), wrong = isWrong(q, ans);
+  g.trust += Number.isFinite(r.delta) ? r.delta : 0;
+  R.log[it.q] = { choice: ans, wrong, verdict: r.verdict, delta: r.delta, ms: Date.now() - askT0, at: Date.now(),
+    ...(it.linked ? { parent: q.linkedOf } : {}) };
+  if (!it.linked && R.path.indexOf(it.q) < 0) R.path.push(it.q);
+
+  if (it.linked) {
+    const rm = Object.assign({}, g.remed); rm.wrong = (rm.wrong || []).concat(wrong ? 1 : 0);
+    g.remed = rm; g.phase = 'reveal'; g.qid = it.q; save(); render(); scrollTop(); return;
+  }
+  const opt = q.multi ? null : q.options.find(o => o.k === ans);
+  if (q.type === 'knowledge' || q.type === 'state') {
+    if (q.type === 'state') applyOption(opt);
+    return showVerdictOf(it.q, { pend: wrong, after: '' });
+  }
+  /* 分支題、救援題：自己的選擇決定劇情 */
+  applyOption(opt);
+  const extra = { pend: wrong, after: (opt && opt.to) || '', qid: it.q };
+  if (opt && opt.cons) return go(opt.cons, extra);
+  return showVerdictOf(it.q, extra);
+}
+
+/* 結算 */
+function drawVerdict(it) {
+  const g = G();
+  const qid = it.linked ? it.q : (it.q || g.qid);
+  const q = getQ(qid), my = R.log[qid];
+  const ch = my ? my.choice : null;
+  const mine = k => q.multi ? (ch || []).indexOf(k) >= 0 : ch === k;
+  const res = my ? (my.wrong
+      ? '<span class="mk m-bad">✕</span><div><div class="t">' + (my.verdict === 'partial' ? '不夠完整' : '這一步走偏了') + '</div>'
+      : '<span class="mk m-' + my.verdict + '">' + VMARK[my.verdict] + '</span><div><div class="t">' + (my.verdict === 'best' ? '判斷正確' : '可以接受') + '</div>')
+      + '<div class="d">' + (my.delta > 0 ? '+' : '') + my.delta + ' Trust' + (q.multi ? '　·　你選了 ' + (ch || []).join('、') : '') + '</div></div>'
+    : '';
+  const src = it.linked ? '' : imgOf(itemOf(Q[qid] ? Q[qid].ask : g.at));
+  app.innerHTML = (src ? '<div class="qhead"><img src="' + src + '" alt="" style="height:18vh" onerror="this.parentNode.remove()"></div>' : '') +
+    '<div class="card">' +
+      '<div class="qtag">' + (it.linked ? '再多想一點　解析' : '結算　' + (QNO[qid] || '')) + '</div>' +
+      '<div class="stem" style="font-size:18px">' + fmt(q.stem) + '</div>' +
+      '<div class="res">' + res + '</div>' +
+      q.options.map(o => {
+        const vd = it.linked ? (o.verdict === 'best' ? 'best' : 'bad') : o.verdict;
+        return '<div class="vrow' + (mine(o.k) ? ' mine' : '') + '"><div class="h"><span class="m m-' + vd + '">' + VMARK[vd] + '</span>' +
+          '<span class="tx"><b>' + lab(q, o.k) + '</b>　' + fmt(o.text) + (mine(o.k) ? '<span class="me">你的選擇</span>' : '') + '</span></div>' +
+          (o.why && !it.linked ? '<div class="why">' + fmt(o.why) + '</div>' : '') + '</div>';
+      }).join('') +
+      (q.key ? '<div class="key"><b>重點</b>　' + fmt(q.key) + '</div>' : '') +
+    '</div>';
+  nav([{ text: '繼續 →', solid: true, on: () => afterVerdict(it, qid) }]);
+}
+function afterVerdict(it, qid) {
+  const g = G();
+  if (it.linked) return advanceRemed();
+  if (g.pend && Q[qid] && Q[qid].linked && Q[qid].linked.length) return go('R:' + qid, { remed: { parent: qid, i: 0, wrong: [] }, pend: false });
+  return continueAfter(qid);
+}
+
+/* 進階思考（個人答錯才出現） */
+function drawRemed(it) {
+  app.innerHTML = '<div class="card warm"><div class="qtag">進階思考</div><h2>關於剛才這個決定，我們再多想一點。</h2>' +
+    '<p>接下來三題，答對 +5，答錯不扣分。</p></div>';
+  nav([{ text: '開始 →', solid: true, on: () => go('L:' + Q[it.q].linked[0]) }]);
+}
+function advanceRemed() {
+  const g = G(), rm = g.remed;
+  if (!rm) return continueAfter(g.qid);
+  const pq = Q[rm.parent], i = rm.i + 1;
+  if (i < pq.linked.length) return go('L:' + pq.linked[i], { remed: Object.assign({}, rm, { i }) });
+  const w = (rm.wrong || []).reduce((a, b) => a + b, 0);
+  R.log[rm.parent] = Object.assign({}, R.log[rm.parent], { remed: true, lwrong: w });
+  if (w >= 2) return go('T:' + rm.parent);
+  return continueAfter(rm.parent);
+}
+function drawTeacher(it) {
+  const pq = Q[it.q];
+  app.innerHTML = '<div class="card warm"><div class="qtag">講師補充</div><h2>這個觀念值得多花兩分鐘</h2>' +
+    '<div class="key" style="margin-top:6px">' + fmt(pq.key || '') + '</div>' +
+    (pq.refs ? '<p class="sub" style="margin-top:12px">延伸閱讀：' + fmt(pq.refs) + '</p>' : '') + '</div>';
+  nav([{ text: '繼續 →', solid: true, on: () => continueAfter(it.q) }]);
+}
+
+/* 你走過的路 */
+function pathRows() {
+  return R.path.map(qid => {
+    const q = Q[qid], l = R.log[qid] || {};
+    const ch = q.multi ? (l.choice || []).join('、') : (l.choice ? LET[l.choice - 1] : '—');
+    const mk = l.wrong ? '<span class="m-bad">✕</span>' : '<span class="m-' + (l.verdict || 'best') + '">' + (VMARK[l.verdict] || '◎') + '</span>';
+    const rm = l.remed ? (3 - (l.lwrong || 0)) + ' / 3' : '';
+    return '<tr><td>' + (QNO[qid] || qid) + '</td><td>' + fmt(q.stem).slice(0, 400) + '</td><td>' + ch + '</td><td>' + mk + '</td><td>' + rm + '</td></tr>';
+  }).join('');
+}
+function drawPath(it) {
+  const g = G(), e = R.ending || endingOf(g.flags);
+  app.innerHTML = '<div class="card"><h2>你走過的路</h2>' +
+    '<p>結局 <b>' + e + '　' + ENDNAME[e] + '</b></p>' +
+    '<div class="tiles"><div class="tile"><div class="v">' + g.flags.detour + '</div><div class="l">繞路</div></div>' +
+      '<div class="tile"><div class="v">' + g.flags.overtx + '</div><div class="l">過度治療</div></div>' +
+      '<div class="tile"><div class="v">' + (g.flags.icu ? '是' : '否') + '</div><div class="l">進 ICU</div></div></div>' +
+    '<table class="t"><thead><tr><th>題</th><th>題目</th><th>選</th><th></th><th>進階</th></tr></thead><tbody>' + pathRows() + '</tbody></table>' +
+    '<p class="sub" style="margin-top:10px">「進階」是答錯後三題再多想一點答對的題數。</p></div>';
+  nav([{ text: '下一張 →', solid: true, on: () => nextFrom(it) }]);
+}
+
+/* ================= 滿意度調查（不記名，另存 solo_survey/） ================= */
+let sv = { idx: 0, must: 0, ans: {}, note: {}, open: {}, t0: 0 };
+function showSurvey() {
+  sv = Object.assign({ idx: 0, must: 0, ans: {}, note: {}, open: {}, t0: Date.now() }, lsGet('sv:' + R.emp) || {});
+  drawSurvey();
+}
+function drawSurvey() {
+  const pages = SURVEY.pages.length + 2, last = sv.idx === pages - 1;
+  top(SURVEY.title + '　' + (sv.idx + 1) + ' / ' + pages, 95);
+  lsSet('sv:' + R.emp, sv);
+  let inner = '';
+  if (sv.idx === 0) {
+    const c = Object.assign({}, SURVEY.course || {}, CFG.course || {});
+    inner = stepsBar() + '<p class="sub">' + SURVEY.intro + '</p>' +
+      '<p class="sub" style="margin-top:8px">課程主題：<b>' + esc(c.subject || '') + '</b><br>主辦單位：<b>' + esc(c.org || '') + '</b><br>上課方式：<b>手機自學版</b></p>' +
+      '<h2 style="margin-top:14px;font-size:18px">' + esc(SURVEY.must.q) + '</h2><div class="qnote">本題必填</div>' +
+      '<div class="opts">' + SURVEY.must.opts.map((t, i) => '<button class="opt' + (sv.must === i + 1 ? ' sel' : '') + '" data-m="' + (i + 1) + '"><span class="n">' + (i + 1) + '</span><span>' + esc(t) + '</span></button>').join('') + '</div>';
+  } else if (sv.idx <= SURVEY.pages.length) {
+    const pg = SURVEY.pages[sv.idx - 1];
+    inner = '<h2 style="font-size:18px">' + esc(pg.head) + '</h2><div class="qnote">5 非常滿意 → 1 非常不滿意</div>' +
+      pg.items.map(it => '<div class="svrow" data-id="' + it.id + '"><div class="svlab">' + esc(it.label) + '</div><div class="svscale">' +
+        SURVEY.scale.map((l, i) => { const v = 5 - i; return '<button class="svb' + (sv.ans[it.id] === v ? ' sel' : '') + '" data-v="' + v + '"><b>' + v + '</b>' + esc(l) + '</button>'; }).join('') +
+        '</div></div>').join('');
+  } else {
+    inner = '<h2 style="font-size:18px">其他建議（皆為選填）</h2>' + SURVEY.open.map(o =>
+      '<label class="f">' + esc(o.label) + '</label><textarea class="inp" data-o="' + o.id + '" placeholder="沒有的話留白即可">' + esc(sv.open[o.id] || '') + '</textarea>').join('');
+  }
+  app.innerHTML = '<div class="card"><div class="qtag">' + esc(SURVEY.title) + '　·　不記名</div>' + inner + '<div class="msg" id="sMsg"></div></div>';
+  app.querySelectorAll('[data-m]').forEach(b => b.onclick = () => { sv.must = +b.dataset.m; app.querySelectorAll('[data-m]').forEach(x => x.classList.toggle('sel', x === b)); });
+  app.querySelectorAll('.svb').forEach(b => b.onclick = () => {
+    const row = b.closest('.svrow'); sv.ans[row.dataset.id] = +b.dataset.v;
+    row.querySelectorAll('.svb').forEach(x => x.classList.toggle('sel', x === b)); row.classList.remove('miss');
+  });
+  app.querySelectorAll('textarea[data-o]').forEach(t => t.oninput = () => { sv.open[t.dataset.o] = t.value; lsSet('sv:' + R.emp, sv); });
+  nav([...(sv.idx > 0 ? [{ text: '←', on: () => { sv.idx--; drawSurvey(); scrollTop(); } }] : []),
+    { text: last ? '送出問卷' : '下一頁 →', solid: true, on: async () => {
+      if (sv.idx === 0 && !sv.must) return ($('#sMsg').textContent = '這一題必填');
+      if (sv.idx >= 1 && sv.idx <= SURVEY.pages.length) {
+        const miss = SURVEY.pages[sv.idx - 1].items.filter(it => !sv.ans[it.id]);
+        if (miss.length) { app.querySelectorAll('.svrow').forEach(r => r.classList.toggle('miss', !sv.ans[r.dataset.id])); return ($('#sMsg').textContent = '還有 ' + miss.length + ' 題未填'); }
+      }
+      if (!last) { sv.idx++; drawSurvey(); scrollTop(); return; }
+      const items = SURVEY.pages.reduce((a, p) => a.concat(p.items), []);
+      const vals = items.map(it => sv.ans[it.id]);
+      const open = {}; Object.keys(sv.open).forEach(k => { if ((sv.open[k] || '').trim()) open[k] = sv.open[k].trim(); });
+      const payload = { scores: sv.ans, must: sv.must, open, level: R.level, mode: 'solo',
+        mean: Math.round(vals.reduce((a, b) => a + b, 0) / vals.length * 100) / 100,
+        sec: Math.round((Date.now() - (sv.t0 || Date.now())) / 1000), at: Date.now() };
+      $('#sMsg').className = 'msg ok'; $('#sMsg').textContent = '送出中…';
+      try { if (db) await db.ref('solo_survey').push(payload); else lsSet('svpay:' + R.emp, payload); }
+      catch (e) { $('#sMsg').className = 'msg'; $('#sMsg').textContent = '送出失敗，請確認網路後再按一次'; return; }
+      R.surveyDone = true; R.stage = 'done'; R.finishedAt = Date.now();
+      await save(true); showDone(); scrollTop();
+    } }]);
+}
+
+/* ================= 完成 ================= */
+function showDone() {
+  top('完成', 100);
+  const g = R.game || newGame(), e = R.ending || endingOf(g.flags);
+  const pre = R.pre ? R.pre.score : null, post = R.post ? R.post.score : null;
+  const mins = R.finishedAt ? Math.round((R.finishedAt - R.startedAt) / 60000) : null;
+  const rows = TEST.map((t, i) => {
+    const a = R.pre && R.pre.ans[i], b = R.post && R.post.ans[i];
+    const c = x => x ? (x === t.ans ? '<span class="m-best">○</span>' : '<span class="m-bad">✕</span>') : '—';
+    return '<tr><td>T' + (i + 1) + '</td><td>' + esc(t.ch) + '</td><td>' + c(a) + '</td><td>' + c(b) + '</td><td>' + t.ans + '</td></tr>';
+  }).join('');
+  app.innerHTML = '<div class="card"><h2>完成了，' + esc(R.name) + '</h2>' + stepsBar() +
+    '<div class="tiles"><div class="tile"><div class="v">' + (pre != null ? pre : '—') + '</div><div class="l">前測（/10）</div></div>' +
+      '<div class="tile"><div class="v">' + (post != null ? post : '—') + '</div><div class="l">後測（/10）</div></div>' +
+      '<div class="tile"><div class="v">' + g.trust + '</div><div class="l">Trust</div></div></div>' +
+    '<p>結局 <b>' + e + '　' + ENDNAME[e] + '</b>' + (mins != null ? '　·　用時約 ' + mins + ' 分鐘' : '') + '</p>' +
+    '<h2 style="font-size:17px;margin-top:16px">前後測對照</h2>' +
+    '<table class="t"><thead><tr><th>題</th><th>章節</th><th>前測</th><th>後測</th><th>正解</th></tr></thead><tbody>' + rows + '</tbody></table>' +
+    '<h2 style="font-size:17px;margin-top:16px">你走過的路</h2>' +
+    '<table class="t"><thead><tr><th>題</th><th>題目</th><th>選</th><th></th><th>進階</th></tr></thead><tbody>' + pathRows() + '</tbody></table>' +
+    '<p class="sub" style="margin-top:14px">' + (db ? '紀錄已儲存。' : '紀錄只存在這支手機上。') + '</p></div>';
+  nav([{ text: '再做一次', on: () => {
+      if (!confirm('重新作答會從前測開始。上一次的成績會保留在紀錄裡，確定嗎？')) return;
+      const keep = { startedAt: R.startedAt, finishedAt: R.finishedAt, pre: R.pre ? R.pre.score : null, post: R.post ? R.post.score : null,
+        trust: g.trust, ending: e };
+      const hist = (R.history || []).concat(keep);
+      R = Object.assign(newRecord(R.name, R.level, R.emp), { history: hist });
+      ['pre', 'post'].forEach(k => { try { localStorage.removeItem(LS + 't:' + R.emp + ':' + k); } catch (x) {} });
+      try { localStorage.removeItem(LS + 'sv:' + R.emp); } catch (x) {}
+      save(true); showIntro(); scrollTop();
+    } },
+    { text: '登出', solid: true, on: () => { R = null; showLogin(); scrollTop(); } }]);
+}
+
+/* ================= 啟動 ================= */
+showLogin();
+})();
+</script>
+</body>
+</html>

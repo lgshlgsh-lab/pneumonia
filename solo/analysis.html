@@ -1,0 +1,336 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>發燒的第七天 · 自學版 · 學員資料分析</title>
+<style>
+:root{--ink:#1d2330;--ink2:#5b6273;--line:#dfe2e8;--bg:#f6f7f9;--card:#fff;--acc:#8a6d1f;--good:#2f8a5b;--warn:#b07d12;--bad:#b5443f}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:"Noto Sans TC","PingFang TC","Microsoft JhengHei",system-ui,sans-serif;background:var(--bg);color:var(--ink);font-size:15px;line-height:1.55}
+header{background:#141a26;color:#eee6d2;padding:18px 24px}
+header .eb{font-size:12px;letter-spacing:.16em;color:#c9a227}
+header h1{font-size:22px;font-weight:700;margin-top:2px}
+main{max-width:1180px;margin:0 auto;padding:18px 20px 60px}
+section{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:16px 18px;margin-top:16px}
+h2{font-size:17px;margin-bottom:4px}
+.sub{color:var(--ink2);font-size:13.5px}
+.bar{display:flex;flex-wrap:wrap;gap:10px;align-items:flex-end}
+.bar label{font-size:12.5px;color:var(--ink2);display:flex;flex-direction:column;gap:3px}
+.bar input,.bar select{padding:6px 8px;border:1px solid var(--line);border-radius:8px;font:inherit;background:#fff}
+button{font:inherit;padding:7px 14px;border-radius:8px;border:1px solid #c9b27a;background:#fff8e6;color:#5a4610;cursor:pointer}
+button.pri{background:#8a6d1f;color:#fff;border-color:#8a6d1f}
+.tiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:10px;margin-top:10px}
+.tile{border:1px solid var(--line);border-radius:10px;padding:10px 12px}
+.tile .v{font-size:24px;font-weight:700}
+.tile .l{font-size:12.5px;color:var(--ink2)}
+.scroll{overflow:auto;margin-top:10px}
+table{border-collapse:collapse;width:100%;font-size:14px}
+th,td{padding:7px 8px;border-bottom:1px solid var(--line);text-align:left;vertical-align:top}
+th{font-size:12.5px;color:var(--ink2);font-weight:500;white-space:nowrap;position:sticky;top:0;background:#fff}
+td.n,th.n{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+.nw{white-space:nowrap}
+.pill{display:inline-block;font-size:12px;padding:1px 8px;border-radius:999px;border:1px solid currentColor;white-space:nowrap}
+.pill.good{color:var(--good)}.pill.warn{color:var(--warn)}.pill.bad{color:var(--bad)}
+.dist{display:flex;height:14px;border-radius:4px;overflow:hidden;min-width:140px;background:#eef0f3}
+.dist i{display:block;height:100%}
+.ends{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-top:10px}
+.endc{border:2px solid;border-radius:10px;padding:10px 12px}
+.endc .v{font-size:26px;font-weight:700}
+.A{border-color:#3d8b5a;color:#2f6e47}.B{border-color:#c79a2a;color:#8a6a12}.C{border-color:#b5443f;color:#8f2f2b}.D{border-color:#7a5ea8;color:#5d4588}
+.cmt{border-left:3px solid #c9b27a;padding:6px 10px;margin-top:8px;background:#fcfaf3}
+#gate{max-width:360px;margin:80px auto;background:#fff;border:1px solid var(--line);border-radius:12px;padding:22px}
+#gate input{width:100%;padding:9px 10px;border:1px solid var(--line);border-radius:8px;font:inherit;margin:10px 0}
+.err{color:var(--bad);font-size:13.5px;min-height:1em}
+details summary{cursor:pointer}
+@media (max-width:700px){.ends{grid-template-columns:repeat(2,1fr)}}
+</style>
+</head>
+<body>
+<header><div class="eb">發燒的第七天 · 手機自學版</div><h1>學員資料分析</h1></header>
+
+<div id="gate">
+  <b>講師登入</b>
+  <div class="sub" style="margin-top:4px">密碼與課堂版主持人密碼相同。</div>
+  <input type="password" id="pw" autocomplete="current-password">
+  <div class="err" id="pwErr"></div>
+  <button class="pri" id="pwGo" style="width:100%">進入</button>
+</div>
+
+<main id="main" hidden>
+  <section>
+    <div class="bar">
+      <label>開始日期（起）<input type="date" id="fFrom"></label>
+      <label>開始日期（迄）<input type="date" id="fTo"></label>
+      <label>職級<select id="fLv"><option value="">全部</option></select></label>
+      <label>狀態<select id="fSt"><option value="">全部</option><option value="done">已完成</option><option value="prog">進行中</option></select></label>
+      <button id="bReload">重新整理</button>
+      <button id="bCsv" class="pri">下載學員資料 CSV</button>
+      <button id="bCsvQ">下載題目統計 CSV</button>
+    </div>
+    <div class="sub" id="srcNote" style="margin-top:8px"></div>
+    <div class="tiles" id="tiles"></div>
+  </section>
+
+  <section><h2>各職級</h2><div class="sub">前後測只計算兩者都完成的學員。</div><div class="scroll"><table id="tLv"></table></div></section>
+
+  <section><h2>前後測逐題</h2><div class="sub">答對率；進步 = 後測 − 前測（同一批學員）。</div><div class="scroll"><table id="tTest"></table></div></section>
+
+  <section><h2>劇情結局</h2><div class="sub">依每位學員自己的選擇：進過 ICU → C；過度治療 ≥ 2 → D；繞路 ≥ 1 → B；其餘 → A。只計算走完劇情的學員。</div>
+    <div class="ends" id="ends"></div></section>
+
+  <section><h2>各題作答</h2><div class="sub">答錯的學員會進入三題「再多想一點」；三題答錯 ≥ 2 題會看到講師補充。</div>
+    <div class="scroll"><table id="tQ"></table></div></section>
+
+  <section><h2>學員名單</h2><div class="scroll" style="max-height:560px"><table id="tP"></table></div></section>
+
+  <section id="secSv"><h2>滿意度調查（不記名）</h2><div class="sub" id="svNote"></div>
+    <div class="scroll"><table id="tSv"></table></div><div id="svOpen"></div></section>
+</main>
+
+<script src="../adaptive/config.js"></script>
+<script src="../data.js"></script>
+<script>window.FEVER7_BASE_DATA = window.FEVER7_DATA;</script>
+<script src="../adaptive/data.js"></script>
+<script>
+(async function () {
+'use strict';
+/* 這是講師畫面的門閂，不是資安機制：資料的保護要靠 Firebase 規則 */
+const SOLO_PASS = '10996';
+const CFG = window.FEVER7_CONFIG || {}, DATA = window.FEVER7_DATA;
+const $ = s => document.querySelector(s);
+const Q = DATA.questions, LQ = DATA.linked, TEST = DATA.test.items, SURVEY = DATA.survey;
+const LEVELS = DATA.levels || ['Clerk', 'Intern', 'PGY1', 'PGY2', 'R'];
+const LET = 'ABCDEFGHI';
+const QNO = { q1: '1-1', r1: 'R1', q2: '1-2', q3: '2-1', q4: '2-2', q5: '2-3', q6: '3-1', q7: '3-2', q8: '4-1', r2: 'R2', q9: '5-1',
+  q10: '5-2', r3: 'R3', q11: '5-3', q12: '6-1', q13: '6-2', q14: '6-3', q15: '6-4' };
+const ORDER = Object.keys(QNO);
+const ENDNAME = { A: '第十六天轉復健', B: '繞了遠路回家', C: '加護病房的燈', D: '出院前的代價' };
+const endingOf = f => f.icu ? 'C' : f.overtx >= 2 ? 'D' : f.detour >= 1 ? 'B' : 'A';
+const esc = s => String(s == null ? '' : s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]);
+/* 微生物學名（屬、種）一律斜體 */
+const MICROBE = /\b(?:(?:Staphylococcus|Streptococcus|Enterococcus|Enterobacter|Klebsiella|Pseudomonas|Escherichia|Acinetobacter|Serratia|Citrobacter|Hafnia|Clostridioides|Stenotrophomonas)(?: (?:aureus|coli|aeruginosa|cloacae|pneumoniae|difficile|baumannii|marcescens|freundii|alvei|maltophilia))?|[A-Z]\. (?:aureus|coli|aeruginosa|cloacae|pneumoniae|difficile|baumannii|marcescens|maltophilia))\b/g;
+const fmt = s => esc(String(s == null ? '' : s).replace(/\*/g, '')).replace(MICROBE, m => '<i>' + m + '</i>');
+const plain = s => String(s == null ? '' : s).replace(/\*/g, '');
+const cut = (s, n) => { s = plain(s); return s.length > n ? s.slice(0, n) + '…' : s; };
+const pct = v => v == null || isNaN(v) ? '—' : (Math.round(v * 1000) / 10).toFixed(1) + '%';
+const avg = a => a.length ? a.reduce((x, y) => x + y, 0) / a.length : null;
+const r1 = v => v == null ? '—' : (Math.round(v * 10) / 10).toFixed(1);
+const dt = t => t ? new Date(t).toLocaleString('zh-TW', { hour12: false }).replace(/:\d\d$/, '') : '';
+const STAGE = { intro: '開始前', pre: '前測中', game: '劇情中', post: '後測中', survey: '問卷中', done: '已完成' };
+
+/* ---------- 門閂 ---------- */
+async function enter() {
+  if ($('#pw').value !== SOLO_PASS) { $('#pwErr').textContent = '密碼不對'; return; }
+  sessionStorage.setItem('f7solo:ana', '1');
+  $('#gate').hidden = true; $('#main').hidden = false;
+  await load();
+}
+$('#pwGo').onclick = enter;
+$('#pw').addEventListener('keydown', e => { if (e.key === 'Enter') enter(); });
+LEVELS.forEach(l => { const o = document.createElement('option'); o.value = l; o.textContent = l; $('#fLv').appendChild(o); });
+
+/* ---------- 讀資料 ---------- */
+let db = null, ALL = [], SV = [];
+const hasFB = CFG.firebase && CFG.firebase.databaseURL && CFG.firebase.apiKey;
+async function loadScript(src) { return new Promise((ok, ng) => { const s = document.createElement('script'); s.src = src; s.onload = ok; s.onerror = ng; document.head.appendChild(s); }); }
+async function load() {
+  $('#srcNote').textContent = '讀取中…';
+  try {
+    if (hasFB && !db) {
+      const V = 'https://www.gstatic.com/firebasejs/10.12.2/';
+      await loadScript(V + 'firebase-app-compat.js'); await loadScript(V + 'firebase-database-compat.js');
+      firebase.initializeApp(CFG.firebase); db = firebase.database();
+    }
+    if (db) {
+      const a = (await db.ref('solo').get()).val() || {};
+      const s = (await db.ref('solo_survey').get()).val() || {};
+      ALL = Object.values(a).filter(r => r && r.emp);
+      SV = Object.values(s);
+      $('#srcNote').textContent = '資料來源：Firebase（solo/、solo_survey/）　·　讀取時間 ' + dt(Date.now());
+    } else throw new Error('nofb');
+  } catch (e) {
+    ALL = []; SV = [];
+    for (let i = 0; i < localStorage.length; i++) {
+      const k = localStorage.key(i);
+      try {
+        if (k.indexOf('f7solo:rec:') === 0) ALL.push(JSON.parse(localStorage.getItem(k)));
+        if (k.indexOf('f7solo:svpay:') === 0) SV.push(JSON.parse(localStorage.getItem(k)));
+      } catch (x) {}
+    }
+    $('#srcNote').textContent = (e.message === 'nofb' ? '示範模式：沒有設定 Firebase，' : '讀不到 Firebase（請確認資料庫規則），') + '改讀這台瀏覽器裡的作答紀錄。';
+  }
+  render();
+}
+$('#bReload').onclick = load;
+['#fFrom', '#fTo', '#fLv', '#fSt'].forEach(s => $(s).onchange = render);
+
+function filtered() {
+  const from = $('#fFrom').value ? new Date($('#fFrom').value + 'T00:00').getTime() : 0;
+  const to = $('#fTo').value ? new Date($('#fTo').value + 'T23:59:59').getTime() : Infinity;
+  const lv = $('#fLv').value, st = $('#fSt').value;
+  return ALL.filter(r => (r.startedAt || 0) >= from && (r.startedAt || 0) <= to && (!lv || r.level === lv) &&
+    (!st || (st === 'done' ? r.stage === 'done' : r.stage !== 'done')))
+    .sort((a, b) => (b.updatedAt || 0) - (a.updatedAt || 0));
+}
+function svFiltered() {
+  const from = $('#fFrom').value ? new Date($('#fFrom').value + 'T00:00').getTime() : 0;
+  const to = $('#fTo').value ? new Date($('#fTo').value + 'T23:59:59').getTime() : Infinity;
+  const lv = $('#fLv').value;
+  return SV.filter(s => (s.at || 0) >= from && (s.at || 0) <= to && (!lv || s.level === lv));
+}
+const gameDone = r => r.ending || ['post', 'survey', 'done'].indexOf(r.stage) >= 0;
+const mins = r => r.finishedAt && r.startedAt ? (r.finishedAt - r.startedAt) / 60000 : null;
+
+/* ---------- 畫面 ---------- */
+function render() {
+  const P = filtered();
+  const done = P.filter(r => r.stage === 'done');
+  const both = P.filter(r => r.pre && r.post);
+  const tiles = [
+    ['開始作答', P.length], ['已完成', done.length], ['完成率', P.length ? pct(done.length / P.length) : '—'],
+    ['平均用時（分）', r1(avg(done.map(mins).filter(v => v != null)))],
+    ['前測平均（/10）', r1(avg(both.map(r => r.pre.score)))], ['後測平均（/10）', r1(avg(both.map(r => r.post.score)))],
+    ['平均進步', both.length ? (avg(both.map(r => r.post.score - r.pre.score)) >= 0 ? '+' : '') + r1(avg(both.map(r => r.post.score - r.pre.score))) : '—']
+  ];
+  $('#tiles').innerHTML = tiles.map(([l, v]) => '<div class="tile"><div class="v">' + v + '</div><div class="l">' + l + '</div></div>').join('');
+
+  /* 職級 */
+  $('#tLv').innerHTML = '<thead><tr><th>職級</th><th class="n">開始</th><th class="n">完成</th><th class="n">前測</th><th class="n">後測</th><th class="n">進步</th><th class="n">平均 Trust</th></tr></thead><tbody>' +
+    LEVELS.concat(['全部']).map(lv => {
+      const A = lv === '全部' ? P : P.filter(r => r.level === lv); if (!A.length) return '';
+      const B = A.filter(r => r.pre && r.post);
+      const g = B.length ? avg(B.map(r => r.post.score - r.pre.score)) : null;
+      return '<tr' + (lv === '全部' ? ' style="font-weight:700"' : '') + '><td>' + esc(lv) + '</td><td class="n">' + A.length + '</td><td class="n">' + A.filter(r => r.stage === 'done').length +
+        '</td><td class="n">' + r1(avg(B.map(r => r.pre.score))) + '</td><td class="n">' + r1(avg(B.map(r => r.post.score))) +
+        '</td><td class="n">' + (g == null ? '—' : (g >= 0 ? '+' : '') + r1(g)) + '</td><td class="n">' + r1(avg(A.filter(gameDone).map(r => r.game && r.game.trust).filter(v => v != null))) + '</td></tr>';
+    }).join('') + '</tbody>';
+
+  /* 前後測逐題 */
+  $('#tTest').innerHTML = '<thead><tr><th>題</th><th>章節</th><th>題目</th><th class="n">正解</th><th class="n">前測</th><th class="n">後測</th><th class="n">進步</th><th></th></tr></thead><tbody>' +
+    TEST.map((t, i) => {
+      const a = both.length ? both.filter(r => r.pre.ans[i] === t.ans).length / both.length : null;
+      const b = both.length ? both.filter(r => r.post.ans[i] === t.ans).length / both.length : null;
+      const d = a == null ? null : b - a;
+      const flag = b == null ? '' : b < 0.5 ? '<span class="pill bad">後測仍多數答錯</span>' : d <= 0 ? '<span class="pill warn">沒有進步</span>' : '';
+      return '<tr><td class="nw">T' + (i + 1) + '</td><td class="nw">' + esc(t.ch) + '</td><td>' + fmt(cut(t.stem, 60)) + '</td><td class="n">' + t.ans +
+        '</td><td class="n">' + pct(a) + '</td><td class="n">' + pct(b) + '</td><td class="n">' + (d == null ? '—' : (d >= 0 ? '+' : '') + pct(d)) + '</td><td>' + flag + '</td></tr>';
+    }).join('') + '</tbody>';
+
+  /* 結局 */
+  const G = P.filter(gameDone);
+  const ec = { A: 0, B: 0, C: 0, D: 0 }; G.forEach(r => ec[r.ending || endingOf(r.game.flags)]++);
+  $('#ends').innerHTML = ['A', 'B', 'C', 'D'].map(e => '<div class="endc ' + e + '"><div>' + e + '　' + ENDNAME[e] + '</div><div class="v">' + ec[e] +
+    '</div><div class="sub">' + (G.length ? pct(ec[e] / G.length) : '—') + '</div></div>').join('');
+
+  /* 各題 */
+  const COLORS = ['#3d8b5a', '#c79a2a', '#4a7fb5', '#b5443f', '#7a5ea8', '#5a9e9a', '#a0673a', '#777', '#999'];
+  $('#tQ').innerHTML = '<thead><tr><th>題</th><th>題目</th><th class="n">作答</th><th class="n">答錯率</th><th>選項分布</th><th class="n">進階思考</th><th class="n">進階題答對</th><th class="n">講師補充</th></tr></thead><tbody>' +
+    ORDER.map(qid => {
+      const q = Q[qid], L = P.map(r => r.log && r.log[qid]).filter(Boolean);
+      if (!L.length && qid[0] === 'r') return '';
+      const wr = L.length ? L.filter(l => l.wrong).length / L.length : null;
+      let dist = '';
+      if (!q.multi && L.length) {
+        const c = q.options.map(o => L.filter(l => l.choice === o.k).length);
+        dist = '<div class="dist" title="' + q.options.map((o, i) => LET[i] + ' ' + c[i]).join('　') + '">' +
+          c.map((v, i) => '<i style="width:' + (v / L.length * 100) + '%;background:' + (q.options[i].verdict === 'best' ? '#3d8b5a' : q.options[i].verdict === 'ok' ? '#7aa7d6' : '#d9a0a0') + '"></i>').join('') + '</div>' +
+          '<div class="sub">' + q.options.map((o, i) => LET[i] + ' ' + c[i]).join('　') + '</div>';
+      } else if (q.multi && L.length) {
+        dist = '<div class="sub">完整 ' + L.filter(l => l.verdict === 'best').length + '　部分 ' + L.filter(l => l.verdict === 'partial').length + '　踩錯 ' + L.filter(l => l.verdict === 'bad').length + '</div>';
+      }
+      const rm = L.filter(l => l.remed);
+      const lc = rm.length ? avg(rm.map(l => (3 - (l.lwrong || 0)) / 3)) : null;
+      const tc = rm.filter(l => (l.lwrong || 0) >= 2).length;
+      const flag = wr != null && wr >= 0.5 ? ' <span class="pill bad">多數答錯</span>' : wr != null && wr >= 0.3 ? ' <span class="pill warn">需留意</span>' : '';
+      return '<tr><td class="nw">' + QNO[qid] + '</td><td>' + fmt(cut(q.stem, 40)) + flag + '</td><td class="n">' + L.length + '</td><td class="n">' + pct(wr) +
+        '</td><td>' + dist + '</td><td class="n">' + rm.length + '</td><td class="n">' + pct(lc) + '</td><td class="n">' + tc + '</td></tr>';
+    }).join('') + '</tbody>';
+
+  /* 名單 */
+  $('#tP').innerHTML = '<thead><tr><th>姓名</th><th>職級</th><th>員工編號</th><th>狀態</th><th class="n">前測</th><th class="n">後測</th><th class="n">Trust</th><th>結局</th><th class="n">用時（分）</th><th>開始</th><th>最後更新</th><th class="n">次數</th></tr></thead><tbody>' +
+    (P.map(r => {
+      const e = gameDone(r) ? (r.ending || endingOf(r.game.flags)) : '';
+      return '<tr><td class="nw">' + esc(r.name) + '</td><td>' + esc(r.level) + '</td><td class="nw">' + esc(r.emp) + '</td><td class="nw">' + (STAGE[r.stage] || r.stage) +
+        '</td><td class="n">' + (r.pre ? r.pre.score : '—') + '</td><td class="n">' + (r.post ? r.post.score : '—') + '</td><td class="n">' + (r.game ? r.game.trust : '—') +
+        '</td><td class="nw">' + (e ? '<span class="pill ' + (e === 'A' ? 'good' : e === 'C' ? 'bad' : 'warn') + '">' + e + '</span>' : '') +
+        '</td><td class="n">' + r1(mins(r)) + '</td><td class="nw sub">' + dt(r.startedAt) + '</td><td class="nw sub">' + dt(r.updatedAt) + '</td><td class="n">' + (1 + ((r.history || []).length)) + '</td></tr>';
+    }).join('') || '<tr><td colspan="12" class="sub">沒有符合條件的學員</td></tr>') + '</tbody>';
+
+  /* 問卷 */
+  const S = svFiltered();
+  $('#svNote').textContent = '填答 ' + S.length + ' 份' + (S.length ? '　·　整體平均 ' + r1(avg(S.map(s => s.mean))) + ' / 5' : '');
+  if (SURVEY) {
+    const items = SURVEY.pages.reduce((a, p) => a.concat(p.items.map(it => Object.assign({ tag: p.tag || '' }, it))), []);
+    $('#tSv').innerHTML = '<thead><tr><th>項目</th>' + SURVEY.scale.map(s => '<th class="n">' + s + '</th>').join('') + '<th class="n">平均</th><th class="n">滿意度</th></tr></thead><tbody>' +
+      items.map(it => {
+        const v = S.map(s => s.scores && s.scores[it.id]).filter(Boolean);
+        return '<tr><td>' + esc(it.tag + it.label) + '</td>' + [5, 4, 3, 2, 1].map(k => '<td class="n">' + v.filter(x => x === k).length + '</td>').join('') +
+          '<td class="n">' + r1(avg(v)) + '</td><td class="n">' + pct(v.length ? v.filter(x => x >= 4).length / v.length : null) + '</td></tr>';
+      }).join('') +
+      '<tr><td colspan="' + (SURVEY.scale.length + 3) + '" class="sub">' + esc(SURVEY.must.q) + '：' +
+        SURVEY.must.opts.map((o, i) => (i + 1) + ' ' + o + '（' + S.filter(s => s.must === i + 1).length + '）').join('　') + '</td></tr></tbody>';
+    $('#svOpen').innerHTML = SURVEY.open.map(o => {
+      const c = S.map(s => s.open && s.open[o.id]).filter(Boolean);
+      return c.length ? '<h2 style="font-size:15px;margin-top:14px">' + esc(o.label) + '</h2>' + c.map(t => '<div class="cmt">' + esc(t) + '</div>').join('') : '';
+    }).join('');
+  }
+  window.__state = { n: P.length, done: done.length, ends: ec };
+}
+
+/* ---------- CSV ---------- */
+const cell = v => '"' + String(v == null ? '' : v).replace(/"/g, '""') + '"';
+const row = a => a.map(cell).join(',');
+function download(name, lines) {
+  const blob = new Blob(['\ufeff' + lines.join('\r\n')], { type: 'text/csv;charset=utf-8' });
+  const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = name; a.click();
+  setTimeout(() => URL.revokeObjectURL(a.href), 2000);
+}
+const stamp = () => { const d = new Date(), p = n => String(n).padStart(2, '0'); return d.getFullYear() + p(d.getMonth() + 1) + p(d.getDate()) + '_' + p(d.getHours()) + p(d.getMinutes()); };
+$('#bCsv').onclick = () => {
+  const P = filtered();
+  const L = [row(['發燒的第七天 · 手機自學版 · 學員資料']), row(['匯出時間', dt(Date.now()), '人數', P.length]), ''];
+  L.push(row(['姓名', '職級', '員工編號', '狀態', '開始', '完成', '用時(分)', '前測', '後測', '進步', 'Trust', '結局', '繞路', '過度治療', 'ICU', '作答次數']
+    .concat(ORDER.map(q => QNO[q] + ' 選項'), ORDER.map(q => QNO[q] + ' 對錯'), ORDER.map(q => QNO[q] + ' 進階題答對'),
+      TEST.map((t, i) => '前測T' + (i + 1)), TEST.map((t, i) => '後測T' + (i + 1)))));
+  P.forEach(r => {
+    const f = (r.game && r.game.flags) || {}, lg = r.log || {};
+    const e = gameDone(r) ? (r.ending || endingOf(f)) : '';
+    L.push(row([r.name, r.level, r.emp, STAGE[r.stage] || r.stage, dt(r.startedAt), dt(r.finishedAt), r1(mins(r)),
+      r.pre ? r.pre.score : '', r.post ? r.post.score : '', r.pre && r.post ? r.post.score - r.pre.score : '',
+      r.game ? r.game.trust : '', e, f.detour || 0, f.overtx || 0, f.icu ? '是' : '否', 1 + (r.history || []).length]
+      .concat(ORDER.map(q => { const l = lg[q]; if (!l) return ''; return Array.isArray(l.choice) ? l.choice.join('、') : LET[l.choice - 1]; }),
+        ORDER.map(q => lg[q] ? (lg[q].wrong ? '錯' : '對') : ''),
+        ORDER.map(q => lg[q] && lg[q].remed ? (3 - (lg[q].lwrong || 0)) + '/3' : ''),
+        TEST.map((t, i) => r.pre ? r.pre.ans[i] : ''), TEST.map((t, i) => r.post ? r.post.ans[i] : ''))));
+  });
+  download('fever7solo_learners_' + stamp() + '.csv', L);
+};
+$('#bCsvQ').onclick = () => {
+  const P = filtered();
+  const L = [row(['發燒的第七天 · 手機自學版 · 題目統計']), row(['匯出時間', dt(Date.now()), '人數', P.length]), '', row(['【劇情題目】']),
+    row(['題號', '題目', '選項', '選項文字', '判定', '人數', '比例'])];
+  ORDER.forEach(qid => {
+    const q = Q[qid], A = P.map(r => r.log && r.log[qid]).filter(Boolean);
+    q.options.forEach(o => {
+      const n = A.filter(l => Array.isArray(l.choice) ? l.choice.indexOf(o.k) >= 0 : l.choice === o.k).length;
+      L.push(row([QNO[qid], plain(q.stem), q.multi ? o.k : LET[o.k - 1], plain(o.text), ({ best: '◎', ok: '○', partial: '△', bad: '✕' })[o.verdict] || '', n, A.length ? pct(n / A.length) : '']));
+    });
+  });
+  L.push('', row(['【進階思考題】']), row(['代碼', '所屬', '題目', '作答', '答對率']));
+  Object.keys(LQ).forEach(id => {
+    const A = P.map(r => r.log && r.log[id]).filter(Boolean);
+    L.push(row([id, QNO[LQ[id].parent] || LQ[id].parent, plain(LQ[id].stem), A.length, A.length ? pct(A.filter(l => !l.wrong).length / A.length) : '']));
+  });
+  const both = P.filter(r => r.pre && r.post);
+  L.push('', row(['【前後測】']), row(['題', '章節', '題目', '正解', '前測答對率', '後測答對率', '人數']));
+  TEST.forEach((t, i) => L.push(row(['T' + (i + 1), t.ch, plain(t.stem), t.ans,
+    both.length ? pct(both.filter(r => r.pre.ans[i] === t.ans).length / both.length) : '', both.length ? pct(both.filter(r => r.post.ans[i] === t.ans).length / both.length) : '', both.length])));
+  download('fever7solo_items_' + stamp() + '.csv', L);
+};
+
+if (sessionStorage.getItem('f7solo:ana') === '1') { $('#gate').hidden = true; $('#main').hidden = false; load(); }
+})();
+</script>
+</body>
+</html>
