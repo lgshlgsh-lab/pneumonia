@@ -358,7 +358,7 @@ function showLogin(msg) {
     }
     if (!rec) rec = newRecord(name, lv, emp);
     rec.name = name; rec.level = lv;
-    R = rec;
+    R = normalize(rec);
     await save(true);
     resume();
   } }]);
@@ -366,6 +366,20 @@ function showLogin(msg) {
 function newRecord(name, level, emp) {
   return { version: VERSION, name, level, emp, startedAt: Date.now(), updatedAt: Date.now(), stage: 'intro',
     pre: null, post: null, surveyDone: false, game: null, log: {}, path: [], ending: null, finishedAt: null, history: [] };
+}
+/* Firebase 不存空陣列、空物件：讀回來的紀錄要把它們補回去，否則送出答案時會出錯 */
+function normalize(r) {
+  r.log = r.log || {}; r.path = r.path || []; r.history = r.history || [];
+  if (r.game) {
+    const g = r.game;
+    g.flags = Object.assign({ detour: 0, overtx: 0, icu: false }, g.flags || {});
+    g.marks = g.marks || {}; g.hist = g.hist || [g.at || 's01'];
+    g.after = g.after || ''; g.pend = !!g.pend;
+    if (g.remed) g.remed.wrong = g.remed.wrong || [];
+    if (typeof g.trust !== 'number') g.trust = START_TRUST;
+  }
+  ['pre', 'post'].forEach(k => { if (r[k] && !Array.isArray(r[k].ans)) r[k].ans = TEST.map((t, i) => (r[k].ans || {})[i] || 0); });
+  return r;
 }
 function newGame() {
   return { at: 's01', phase: 'show', flags: { detour: 0, overtx: 0, icu: false }, marks: {}, trust: START_TRUST,
