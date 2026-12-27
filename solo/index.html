@@ -30,6 +30,8 @@ i{font-style:italic}
 #top .ttl{font-family:var(--disp);color:var(--brass-lt);font-size:15px;white-space:nowrap}
 #top .stage{flex:1;min-width:0;font-size:13px;color:var(--dim);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 #top .trust{font-size:13px;color:var(--gas);white-space:nowrap}
+#top .bgm{flex:0 0 auto;width:34px;height:30px;border-radius:15px;border:1px solid rgba(201,162,39,.5);color:var(--brass-lt);font-size:15px}
+#top .bgm.off{opacity:.45;text-decoration:line-through}
 #bar{height:3px;background:rgba(255,255,255,.06)}
 #bar i{display:block;height:100%;background:linear-gradient(90deg,var(--brass-dk),var(--brass-lt));transition:width .3s}
 
@@ -145,7 +147,7 @@ textarea.inp{min-height:84px;resize:vertical}
 </style>
 </head>
 <body>
-<header id="top"><span class="ttl">發燒的第七天</span><span class="stage" id="stage"></span><span class="trust" id="trust"></span></header>
+<header id="top"><span class="ttl">發燒的第七天</span><span class="stage" id="stage"></span><span class="trust" id="trust"></span><button id="bgmBtn" class="bgm" title="背景音樂">♪</button></header>
 <div id="bar"><i id="barI" style="width:0"></i></div>
 <main id="app"><div class="card"><p class="sub">載入中…</p></div></main>
 <nav id="nav" class="hide"><div class="wrap" id="navW"></div></nav>
@@ -292,6 +294,64 @@ function nav(buttons) {
     el.onclick = b.on; w.appendChild(el);
   });
 }
+/* ================= 背景音樂 =================
+   劇情用 BGM_1，結局之後（結局、路徑回顧、後測、問卷、完成）用 BGM_2，和課堂版相同。
+   手機瀏覽器要先有一次點擊才能出聲，所以在按「開始」時啟動；音量用 Web Audio 控制（iPhone 不接受 audio.volume）。 */
+const BGM = (() => {
+  const SRC = { A: '../BGM_1.mp3', B: '../BGM_2.mp3' }, VOL = 0.22, FADE = 1.2;
+  let ctx = null, nodes = {}, cur = null, want = 'A', on = lsGet('bgm') !== 'off', unlocked = false;
+  function paint() { const b = $('#bgmBtn'); b.classList.toggle('off', !on); b.title = on ? '背景音樂：開（點一下關閉）' : '背景音樂：關（點一下開啟）'; }
+  function node(k) {
+    if (nodes[k]) return nodes[k];
+    const a = new Audio(SRC[k]); a.loop = true; a.preload = 'auto'; a.setAttribute('playsinline', '');
+    let g = null;
+    if (ctx) { try { const src = ctx.createMediaElementSource(a); g = ctx.createGain(); g.gain.value = 0; src.connect(g); g.connect(ctx.destination); } catch (e) { g = null; } }
+    if (!g) a.volume = VOL;
+    return (nodes[k] = { a, g });
+  }
+  function ramp(n, v) {
+    if (n.g) { const t = ctx.currentTime; n.g.gain.cancelScheduledValues(t); n.g.gain.setValueAtTime(n.g.gain.value, t); n.g.gain.linearRampToValueAtTime(v, t + FADE); }
+    if (v === 0) setTimeout(() => { if (cur !== n) n.a.pause(); }, FADE * 1000 + 50);
+  }
+  function apply() {
+    if (!on || !ctx && !unlocked) return;
+    if (ctx && ctx.state === 'suspended') ctx.resume().catch(() => {});
+    const n = node(want);
+    if (cur === n && !n.a.paused) return;
+    const prev = cur; cur = n;
+    n.a.play().then(() => { ramp(n, VOL); if (prev && prev !== n) ramp(prev, 0); }).catch(() => { cur = prev; });
+  }
+  function unlock() {                 // 在使用者點擊的當下呼叫
+    if (unlocked) return apply();
+    unlocked = true;
+    const AC = window.AudioContext || window.webkitAudioContext;
+    if (AC) { try { ctx = new AC(); } catch (e) { ctx = null; } }
+    apply();
+  }
+  function set(k) { want = k; apply(); }
+  function toggle() {
+    on = !on; lsSet('bgm', on ? 'on' : 'off'); paint();
+    if (on) { unlock(); return; }
+    Object.values(nodes).forEach(n => { if (n.g) ramp(n, 0); else n.a.pause(); });
+    cur = null;
+  }
+  /* 切到別的 App 或鎖螢幕就停，回來再接著播（有些手機要再點一下畫面） */
+  document.addEventListener('visibilitychange', () => {
+    if (document.hidden) { Object.values(nodes).forEach(n => n.a.pause()); cur = null; }
+    else apply();
+  });
+  document.addEventListener('pointerdown', () => { if (unlocked && on && (!cur || cur.a.paused)) apply(); }, true);
+  $('#bgmBtn').onclick = e => { e.stopPropagation(); toggle(); };
+  paint();
+  window.__bgm = () => ({ on, want, playing: cur ? cur.a.src.split('/').pop() : null, paused: cur ? cur.a.paused : true });
+  return { unlock, set };
+})();
+function musicFor(it) {
+  if (!R) return 'A';
+  if (R.stage === 'post' || R.stage === 'survey' || R.stage === 'done') return 'B';
+  return it && it.bgm === 'B' ? 'B' : 'A';
+}
+
 function top(stage, pct) {
   $('#stage').textContent = stage || '';
   $('#trust').textContent = R && R.game ? 'Trust ' + R.game.trust : '';
@@ -345,6 +405,7 @@ function showLogin(msg) {
     lv = b.dataset.v; app.querySelectorAll('#fLv .chip').forEach(x => x.classList.toggle('sel', x === b));
   });
   nav([{ text: '開始', solid: true, on: async () => {
+    BGM.unlock();
     const name = $('#fName').value.trim(), emp = cleanEmp($('#fEmp').value);
     if (!name) return ($('#fMsg').textContent = '請填姓名');
     if (!lv) return ($('#fMsg').textContent = '請選職級');
@@ -417,6 +478,7 @@ function showTest(kind) {
   drawTest(kind);
 }
 function drawTest(kind) {
+  BGM.set(musicFor(null));
   const it = TEST[tIdx], nm = kind === 'pre' ? '前測' : '後測';
   top(nm + '　' + (tIdx + 1) + ' / ' + TEST.length, kind === 'pre' ? 2 + tIdx * 0.5 : 90 + tIdx * 0.5);
   app.innerHTML = '<div class="card">' + (tIdx === 0 ? stepsBar() : '') +
@@ -503,6 +565,7 @@ function chapterOf(it) {
 function render() {
   const g = G(); if (!g) return;
   const it = itemOf(g.at);
+  BGM.set(musicFor(it));
   top(chapterOf(it) + '　' + solo(it.label || '').replace(/（[^）]*）/g, ''), progress(it));
   if (it.type === 'ask' && g.phase === 'show') return drawAsk(it);
   if (it.type === 'verdict' || g.phase === 'reveal') return drawVerdict(it);
@@ -698,6 +761,7 @@ function showSurvey() {
   drawSurvey();
 }
 function drawSurvey() {
+  BGM.set('B');
   const pages = SURVEY.pages.length + 2, last = sv.idx === pages - 1;
   top(SURVEY.title + '　' + (sv.idx + 1) + ' / ' + pages, 95);
   lsSet('sv:' + R.emp, sv);
@@ -749,6 +813,7 @@ function drawSurvey() {
 
 /* ================= 完成 ================= */
 function showDone() {
+  BGM.set('B');
   top('完成', 100);
   const g = R.game || newGame(), e = R.ending || endingOf(g.flags);
   const pre = R.pre ? R.pre.score : null, post = R.post ? R.post.score : null;
